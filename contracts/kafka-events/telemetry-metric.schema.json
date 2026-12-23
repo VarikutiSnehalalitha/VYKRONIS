@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vykronis.io/contracts/events/v1/telemetry-metric.schema.json",
+  "title": "TelemetryMetricPayload",
+  "type": "object",
+  "required": ["service_name", "metric_name", "value", "timestamp"],
+  "properties": {
+    "service_id": { "type": "string", "format": "uuid" },
+    "service_name": { "type": "string" },
+    "environment": { "type": "string" },
+    "metric_name": { "type": "string" },
+    "value": { "type": "number" },
+    "unit": { "type": "string" },
+    "deployment_version": { "type": "string" },
+    "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+    "is_synthetic": { "type": "boolean", "default": false },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vykronis.io/contracts/events/v1/event-envelope.schema.json",
+  "title": "VykronisEventEnvelope",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "occurred_at",
+    "organization_id",
+    "correlation_id",
+    "source",
+    "is_synthetic",
+    "payload"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "type": "string" },
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "organization_id": { "type": "string", "format": "uuid" },
+    "environment": { "type": "string" },
+    "correlation_id": { "type": "string" },
+    "idempotency_key": { "type": "string" },
+    "source": { "type": "string" },
+    "is_synthetic": { "type": "boolean", "default": false },
+    "payload": { "type": "object" }
+  },
+  "additionalProperties": false
+}

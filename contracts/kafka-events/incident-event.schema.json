@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vykronis.io/contracts/events/v1/incident-event.schema.json",
+  "title": "IncidentEventPayload",
+  "type": "object",
+  "required": ["incident_id", "incident_key", "severity", "status", "title"],
+  "properties": {
+    "incident_id": { "type": "string", "format": "uuid" },
+    "incident_key": { "type": "string" },
+    "severity": { "enum": ["P1", "P2", "P3", "P4"] },
+    "status": { "enum": ["OPEN", "INVESTIGATING", "MITIGATING", "RESOLVED", "CLOSED", "ESCALATED"] },
+    "title": { "type": "string" },
+    "affected_service_ids": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+    "assignee_id": { "type": ["string", "null"], "format": "uuid" },
+    "is_synthetic": { "type": "boolean" }
+  }
+}

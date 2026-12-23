@@ -1,0 +1,67 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: vykronis-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: vykronis-ws
+          uri: ${BACKEND_INTERNAL_URL:http://localhost:8081}
+          predicates:
+            - Path=/ws/**
+        - id: vykronis-backend-api
+          uri: ${BACKEND_INTERNAL_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 50
+                redis-rate-limiter.burstCapacity: 100
+                key-resolver: "#{@clientIpKeyResolver}"
+        - id: vykronis-ai-internal
+          uri: ${AI_ENGINE_URL:http://localhost:8000}
+          predicates:
+            - Path=/api/ai/v1/health,/api/ai/v1/anomaly/**
+          filters:
+            - RewritePath=/api/ai/(?<segment>.*), /api/${segment}
+        - id: vykronis-frontend
+          uri: ${FRONTEND_URL:http://localhost:3000}
+          predicates:
+            - Path=/**
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+        - AddResponseHeader=X-Content-Type-Options, nosniff
+        - AddResponseHeader=X-Frame-Options, DENY
+        - AddResponseHeader=Referrer-Policy, strict-origin-when-cross-origin
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when_authorized

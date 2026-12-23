@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vykronis.io/contracts/events/v1/investigation-event.schema.json",
+  "title": "InvestigationEventPayload",
+  "type": "object",
+  "required": ["investigation_id", "incident_id", "workflow_state", "ai_mode"],
+  "properties": {
+    "investigation_id": { "type": "string", "format": "uuid" },
+    "incident_id": { "type": "string", "format": "uuid" },
+    "workflow_state": { "type": "string" },
+    "current_agent": { "type": ["string", "null"] },
+    "ai_mode": { "enum": ["claude", "demo_deterministic"] },
+    "status": { "enum": ["QUEUED", "RUNNING", "WAITING_APPROVAL", "COMPLETED", "FAILED", "CANCELLED", "INCONCLUSIVE"] },
+    "summary": { "type": "string" }
+  }
+}

@@ -1,0 +1,32 @@
+VYKRONIS — AI IMPLEMENTATION NOTES
+===================================
+
+1. AI Providers & Modes
+   - Live Mode (AI_ENGINE_MODE=claude + ANTHROPIC_API_KEY): Uses Anthropic Claude SDK (default model: claude-sonnet-4-20250514, configurable via ANTHROPIC_MODEL, max_tokens=2048).
+   - Demo Mode (AI_ENGINE_MODE=demo or missing key): Uses DeterministicDemoProvider returning ai_mode="demo_deterministic". Never masquerades as a live Claude response.
+
+2. LangGraph Multi-Agent Workflow (ai-engine/app/agents/graph.py)
+   - Sequential stateful StateGraph:
+     triage_agent -> log_agent -> metrics_agent -> trace_agent ->
+     deployment_agent -> root_cause_agent -> remediation_planner -> verification_agent (WAITING_APPROVAL)
+   - All agent outputs are strictly validated via Pydantic AgentStructuredOutput.
+   - Insufficient evidence causes root_cause_agent to return status="inconclusive".
+
+3. Prompt Templates & Guardrails (ai-engine/app/security/prompt_guard.py)
+   - Untrusted logs/traces/docs are wrapped inside <UNTRUSTED_TELEMETRY> XML delimiters.
+   - Secrets (Anthropic keys, Bearer tokens, DB URLs, AWS keys) are redacted prior to prompt assembly.
+   - Indirect prompt-injection phrases (e.g., "ignore previous instructions", "execute shell/sql") are neutralized and flagged (prompt_injection_flagged=true).
+
+4. RAG Implementation (ai-engine/app/rag/qdrant_store.py)
+   - Runbooks and chunk metadata live in PostgreSQL (runbooks, runbook_chunks) and cosine-similarity vectors in Qdrant collection vykronis_runbooks.
+
+5. Anomaly Detection Algorithms (ai-engine/app/anomaly/algorithms.py)
+   - Static threshold, rolling average/std, Z-score, Scikit-learn IsolationForest, and periodic seasonal baseline.
+   - AlertCorrelator (app/anomaly/correlator.py) enforces fingerprinting, cooldown windows, and service/severity grouping.
+
+6. Safety Restrictions
+   - AllowedRemediationAction enum strictly limits recommendations to 7 templates:
+     RESTART_SERVICE, SCALE_DEPLOYMENT, ROLLBACK_DEPLOYMENT, CLEAR_CACHE,
+     DISABLE_FEATURE_FLAG, RUN_DIAGNOSTICS, REVERT_CONFIG.
+   - No arbitrary shell commands, SQL execution, or direct infrastructure access is ever granted to agents.
+   - Java RemediationSafetyEngine re-validates every action, parameter, approval status, and emergency kill switch before execution.

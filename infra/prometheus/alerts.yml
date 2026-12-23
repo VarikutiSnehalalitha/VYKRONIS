@@ -1,0 +1,36 @@
+groups:
+  - name: vykronis_platform_rules
+    rules:
+      - alert: VykronisBackendDown
+        expr: up{job="vykronis-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VYKRONIS Java control plane is down"
+          description: "The Spring Boot backend has failed health scrapes for over 1 minute."
+
+      - alert: VykronisAiEngineDown
+        expr: up{job="vykronis-ai-engine"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VYKRONIS Python AI engine is down"
+          description: "The FastAPI AI intelligence engine has failed scrapes for over 1 minute."
+
+      - alert: VykronisHighHttpErrorRate
+        expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.001) > 0.05
+        for: 3m
+        labels:
+          severity: high
+        annotations:
+          summary: "High HTTP 5xx error rate detected (>5%)"
+
+      - alert: VykronisHighApiLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le, uri)) > 1.5
+        for: 5m
+        labels:
+          severity: medium
+        annotations:
+          summary: "API p95 latency exceeded 1.5s"

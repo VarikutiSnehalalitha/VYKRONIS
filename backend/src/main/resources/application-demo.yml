@@ -1,0 +1,10 @@
+vykronis:
+  demo-mode: true
+  jwt:
+    secret: ${JWT_SECRET:ZGVtby1vbmx5LWRvLW5vdC11c2UtaW4tcHJvZHVjdGlvbi12eWtyb25pcy0yNTYtYml0LXNlY3JldC1rZXk=}
+  security:
+    credential-encryption-key: ${CREDENTIAL_ENCRYPTION_KEY:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=}
+    internal-service-token: ${INTERNAL_SERVICE_TOKEN:demo-internal-service-token-change-in-prod}
+logging:
+  level:
+    com.vykronis: INFO

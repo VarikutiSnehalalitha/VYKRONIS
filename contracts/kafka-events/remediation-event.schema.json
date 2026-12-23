@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vykronis.io/contracts/events/v1/remediation-event.schema.json",
+  "title": "RemediationEventPayload",
+  "type": "object",
+  "required": ["plan_id", "incident_id", "action_type", "status", "risk_level"],
+  "properties": {
+    "plan_id": { "type": "string", "format": "uuid" },
+    "incident_id": { "type": "string", "format": "uuid" },
+    "action_type": {
+      "enum": [
+        "RESTART_SERVICE",
+        "SCALE_DEPLOYMENT",
+        "ROLLBACK_DEPLOYMENT",
+        "CLEAR_CACHE",
+        "DISABLE_FEATURE_FLAG",
+        "RUN_DIAGNOSTICS",
+        "REVERT_CONFIG"
+      ]
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "REJECTED",
+        "EXECUTING",
+        "VERIFYING",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+        "EXPIRED"
+      ]
+    },
+    "risk_level": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+    "dry_run": { "type": "boolean" },
+    "actor_id": { "type": ["string", "null"], "format": "uuid" }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vykronis.io/contracts/events/v1/alert-event.schema.json",
+  "title": "AlertEventPayload",
+  "type": "object",
+  "required": ["alert_id", "service_name", "severity", "title", "status"],
+  "properties": {
+    "alert_id": { "type": "string", "format": "uuid" },
+    "rule_id": { "type": "string", "format": "uuid" },
+    "service_id": { "type": "string", "format": "uuid" },
+    "service_name": { "type": "string" },
+    "severity": { "enum": ["P1", "P2", "P3", "P4"] },
+    "title": { "type": "string" },
+    "status": { "enum": ["FIRING", "ACKNOWLEDGED", "RESOLVED", "SUPPRESSED"] },
+    "detection_method": { "type": "string" },
+    "observed_value": { "type": "number" },
+    "expected_baseline": { "type": "number" },
+    "fingerprint": { "type": "string" },
+    "is_synthetic": { "type": "boolean" }
+  }
+}
