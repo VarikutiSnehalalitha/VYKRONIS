@@ -2,16 +2,16 @@ name: CI - Python AI Engine
 on:
   push:
     branches: [main]
-    paths: ["ai-engine/**"]
+    paths: ["ai-engine/**", ".github/workflows/ci-ai-engine.yml"]
   pull_request:
-    paths: ["ai-engine/**"]
+    paths: ["ai-engine/**", ".github/workflows/ci-ai-engine.yml"]
 
 jobs:
   ai-engine:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install dependencies
