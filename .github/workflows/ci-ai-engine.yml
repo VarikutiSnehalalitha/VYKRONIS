@@ -19,4 +19,6 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run pytest
         working-directory: ai-engine
-        run: pytest -q
+        env:
+          PYTHONPATH: .
+        run: pytest -v --tb=short

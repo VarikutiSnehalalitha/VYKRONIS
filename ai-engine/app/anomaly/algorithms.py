@@ -43,8 +43,10 @@ def detect_anomaly(req: AnomalyDetectRequest) -> AnomalyResult:
 
     elif req.method == "ISOLATION_FOREST":
         if len(history) >= 10:
-            iso = IsolationForest(contamination=0.1, random_state=42)
-            iso.fit(history.reshape(-1, 1))
+            # Fit on the full series (including observed) so out-of-range spikes lie inside
+            # the tree split interval and are isolated instead of sharing the boundary leaf.
+            iso = IsolationForest(contamination="auto", random_state=42)
+            iso.fit(arr.reshape(-1, 1))
             pred = int(iso.predict([[observed]])[0])
             raw_score = float(-iso.score_samples([[observed]])[0])
             score = round(raw_score, 4)
